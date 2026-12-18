@@ -109,15 +109,35 @@ const predictions = [
     "В 2027 году ты предложишь идею для студенческого проекта — и она окажется блестящей"
 ];
 
-function getPrediction() {
+// ===== ДАЛЕЕ НИЧЕГО МЕНЯТЬ НЕ НУЖНО =====
+let lastIndex = -1;
+
+function newPrediction() {
   const card = document.getElementById('card');
-  let next;
-  do {
-    next = predictions[Math.floor(Math.random() * predictions.length)];
-  } while (next === card.dataset.current && predictions.length > 1);
-  card.dataset.current = next;
-  card.innerHTML = next;
+  const hint = document.getElementById('hint');
+  card.classList.add('loading');
+  hint.textContent = 'Профбюро сверяется со звёздами и ГК РФ…';
+
+  setTimeout(() => {
+    let i;
+    do {
+      i = Math.floor(Math.random() * predictions.length);
+    } while (i === lastIndex && predictions.length > 1);
+    lastIndex = i;
+    card.textContent = predictions[i];
+    card.classList.remove('loading');
+    hint.textContent = 'Предсказание №' + (i + 1) + '. Профбюро не несёт ответственности за его исполнение.';
+  }, 700);
+
+  // Лёгкая вибрация в Telegram (если поддерживается)
+  try { Telegram.WebApp.HapticFeedback.impactOccurred('medium'); } catch (e) {}
 }
+
+// Адаптация под тему Telegram
+try {
+  Telegram.WebApp.expand();
+  Telegram.WebApp.setHeaderColor('#1a1f3c');
+} catch (e) {}
 </script>
 </body>
 </html>
